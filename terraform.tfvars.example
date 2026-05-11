@@ -1,0 +1,243 @@
+# Harness Configuration
+# Copy this file to terraform.tfvars and fill in your values
+
+harness_account_id = "your-account-id-here"
+# harness_api_key is read from HARNESS_PLATFORM_API_KEY environment variable
+
+# Optional: Override default URL for self-hosted Harness
+# harness_platform_url = "https://app.harness.io/gateway"
+
+# Additional tags for all resources
+tags = {
+  environment = "production"
+  team        = "platform"
+}
+
+# Custom Roles
+custom_roles = {
+  developer = {
+    name        = "Developer"
+    description = "Standard developer permissions"
+    permissions = [
+      "core_pipeline_view",
+      "core_pipeline_execute",
+      "core_environment_view",
+      "core_service_view",
+      "core_connector_view",
+      "core_secret_view"
+    ]
+  }
+
+  release_manager = {
+    name        = "Release Manager"
+    description = "Can manage deployments to production"
+    permissions = [
+      "core_pipeline_view",
+      "core_pipeline_execute",
+      "core_pipeline_edit",
+      "core_environment_access",
+      "core_service_access",
+      "core_connector_view"
+    ]
+  }
+}
+
+# Resource Groups
+resource_groups = {
+  production_environments = {
+    name                  = "Production Environments"
+    description           = "Production environment access only"
+    include_child_scopes  = true
+    include_all_resources = false
+    resource_filters = [
+      {
+        type = "ENVIRONMENT"
+        filters = [
+          {
+            name   = "type"
+            values = ["Production"]
+          }
+        ]
+      }
+    ]
+  }
+
+  non_production_environments = {
+    name                  = "Non-Production Environments"
+    description           = "Dev, test, and staging environments"
+    include_child_scopes  = true
+    include_all_resources = false
+    resource_filters = [
+      {
+        type = "ENVIRONMENT"
+        filters = [
+          {
+            name   = "type"
+            values = ["PreProduction"]
+          }
+        ]
+      }
+    ]
+  }
+}
+
+# User Groups (Non-SSO)
+user_groups = {
+  platform_admins = {
+    name        = "Platform Admins"
+    description = "Full account administrators"
+    tags = {
+      purpose = "administration"
+    }
+    role_bindings = [
+      {
+        role           = "_account_admin"
+        resource_group = "_all_account_level_resources"
+      }
+    ]
+  }
+
+  developers = {
+    name        = "Developers"
+    description = "Development team with standard permissions"
+    tags = {
+      purpose = "development"
+      team    = "engineering"
+    }
+    role_bindings = [
+      {
+        role           = "developer"
+        resource_group = "non_production_environments"
+      }
+    ]
+  }
+
+  release_managers = {
+    name        = "Release Managers"
+    description = "Can deploy to production"
+    tags = {
+      purpose = "release_management"
+    }
+    role_bindings = [
+      {
+        role           = "release_manager"
+        resource_group = "production_environments"
+      }
+    ]
+  }
+
+  viewers = {
+    name        = "Viewers"
+    description = "Read-only access"
+    tags = {
+      purpose = "viewer"
+    }
+    role_bindings = [
+      {
+        role           = "_account_viewer"
+        resource_group = "_all_account_level_resources"
+      }
+    ]
+  }
+}
+
+# Existing Groups (e.g., SSO-synced groups)
+# Uncomment and configure if you have existing groups
+# existing_groups = {
+#   sso_admins = {
+#     identifier = "existing_group_identifier"
+#     role_bindings = [
+#       {
+#         role           = "_account_admin"
+#         resource_group = "_all_account_level_resources"
+#       }
+#     ]
+#   }
+# }
+
+# Environments
+environments = {
+  dev = {
+    name = "Development"
+    type = "PreProduction"
+    tags = {
+      environment = "dev"
+    }
+  }
+
+  test = {
+    name = "Test"
+    type = "PreProduction"
+    tags = {
+      environment = "test"
+    }
+  }
+
+  staging = {
+    name = "Staging"
+    type = "PreProduction"
+    tags = {
+      environment = "staging"
+    }
+  }
+
+  prod = {
+    name = "Production"
+    type = "Production"
+    tags = {
+      environment = "prod"
+      critical    = "true"
+    }
+  }
+}
+
+# Organizations
+organizations = {
+  platform = {
+    name        = "Platform Engineering"
+    description = "Platform and infrastructure teams"
+    tags = {
+      department = "engineering"
+      purpose    = "platform"
+    }
+  }
+
+  applications = {
+    name        = "Applications"
+    description = "Application development teams"
+    tags = {
+      department = "engineering"
+      purpose    = "applications"
+    }
+  }
+}
+
+# Projects
+projects = {
+  platform_infrastructure = {
+    name        = "Infrastructure"
+    org_id      = "platform"
+    description = "Core infrastructure management"
+    tags = {
+      type = "infrastructure"
+    }
+  }
+
+  platform_observability = {
+    name        = "Observability"
+    org_id      = "platform"
+    description = "Monitoring and logging"
+    tags = {
+      type = "observability"
+    }
+  }
+
+  app_service_one = {
+    name        = "Service One"
+    org_id      = "applications"
+    description = "First microservice"
+    tags = {
+      type = "service"
+    }
+  }
+}
